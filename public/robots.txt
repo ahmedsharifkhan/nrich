@@ -1,0 +1,11 @@
+# This file is superseded by src/app/robots.ts (Next.js dynamic robots).
+# Delete this file after confirming the dynamic route works.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account-dashboard
+Disallow: /account-orders
+Disallow: /account-profile
+Disallow: /api/
+
+Sitemap: https://nrich.com/sitemap.xml

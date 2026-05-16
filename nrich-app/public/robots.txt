@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account-dashboard
+Disallow: /account-orders
+Disallow: /account-profile
+
+Sitemap: https://nrich.com/sitemap.xml

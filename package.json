@@ -1,0 +1,48 @@
+{
+  "name": "nrich",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "postinstall": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "sass": "sass --watch public/assets/scss/main.scss public/assets/css/style.css"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@types/imagesloaded": "^4.1.6",
+    "cloudinary": "^2.10.0",
+    "imagesloaded": "^5.0.0",
+    "isotope-layout": "^3.0.6",
+    "lightgallery": "^2.8.3",
+    "next": "15.3.1",
+    "nouislider-react": "^3.4.2",
+    "react": "^19.0.0",
+    "react-apexcharts": "^1.7.0",
+    "react-bootstrap": "^2.10.9",
+    "react-countup": "^6.5.3",
+    "react-dom": "^19.0.0",
+    "react-slick": "^0.30.3",
+    "react-toastify": "^11.0.5",
+    "slick-carousel": "^1.8.1",
+    "swiper": "^11.2.6",
+    "wowjs": "^1.1.3"
+  },
+  "devDependencies": {
+    "@types/isotope-layout": "^3.0.15",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/react-slick": "^0.23.13",
+    "prisma": "^6.19.3",
+    "sass": "^1.89.0",
+    "tsx": "^4.22.0",
+    "typescript": "^5"
+  }
+}
