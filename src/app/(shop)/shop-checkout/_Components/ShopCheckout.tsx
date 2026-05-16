@@ -41,6 +41,7 @@ export default function ShopCheckout() {
     });
     const [errors, setErrors] = useState<Partial<FormData>>({});
     const [placing, setPlacing] = useState(false);
+    const formRef = useRef<HTMLFormElement>(null);
 
     const deliveryCharge = form.zone === "dhaka" ? DHAKA_CHARGE : OUTSIDE_DHAKA_CHARGE;
     const grandTotal = total + deliveryCharge;
@@ -67,7 +68,7 @@ export default function ShopCheckout() {
     const validate = () => {
         const newErrors: Partial<FormData> = {};
         if (!form.fullName.trim()) newErrors.fullName = "পূর্ণ নাম দিন";
-        if (!form.phone.trim() || !/^(\+88)?01[3-9]\d{8}$/.test(form.phone.replace(/\s/g, "")))
+        if (!form.phone.trim() || form.phone.replace(/\s/g, "").length < 10)
             newErrors.phone = "সঠিক মোবাইল নম্বর দিন";
         if (!form.address1.trim()) newErrors.address1 = "বাড়ি/রাস্তার ঠিকানা দিন";
         if (!form.address2.trim()) newErrors.address2 = "এলাকা/উপজেলা দিন";
@@ -154,7 +155,7 @@ export default function ShopCheckout() {
                         {/* Left: Billing Form */}
                         <div className="col-xl-8">
                             <h4 className="title m-b15">ডেলিভারি তথ্য</h4>
-                            <form className="row" onSubmit={handleSubmit} noValidate>
+                            <form ref={formRef} className="row" onSubmit={handleSubmit} noValidate>
                                 {/* Full Name */}
                                 <div className="col-md-12">
                                     <div className="form-group m-b25">
@@ -364,9 +365,9 @@ export default function ShopCheckout() {
                                 <button
                                     className="btn btn-secondary w-100 d-none d-xl-block"
                                     disabled={placing}
-                                    onClick={(e) => {
+                                    onClick={() => {
                                         track.ctaClick("place_order", "checkout_sidebar");
-                                        (e.currentTarget.closest("form") as HTMLFormElement | null)?.requestSubmit();
+                                        formRef.current?.requestSubmit();
                                     }}
                                     type="button"
                                 >

@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { isAdminRequest } from "@/lib/adminAuth";
+import { PRODUCTS } from "@/constant/products";
 
 export async function GET() {
     try {
+        if (!prisma) {
+            // No DB — return static products
+            return NextResponse.json({ products: PRODUCTS.map(p => ({ ...p, active: true })) });
+        }
         const products = await prisma.product.findMany({
             where: { active: true },
             orderBy: { id: "asc" },
@@ -19,6 +24,7 @@ export async function POST(req: NextRequest) {
     if (!isAdminRequest(req)) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (!prisma) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
 
     try {
         const body = await req.json();

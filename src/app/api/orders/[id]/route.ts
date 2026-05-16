@@ -11,6 +11,7 @@ export async function GET(
     if (!isAdminRequest(req)) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (!prisma) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
 
     try {
         const { id } = await params;
@@ -30,6 +31,7 @@ export async function PATCH(
     if (!isAdminRequest(req)) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (!prisma) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
 
     try {
         const { id } = await params;

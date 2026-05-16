@@ -6,6 +6,7 @@ export async function GET(
     _req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
+    if (!prisma) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     try {
         const { id } = await params;
         const product = await prisma.product.findUnique({ where: { id: parseInt(id) } });
@@ -24,6 +25,7 @@ export async function PATCH(
     if (!isAdminRequest(req)) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (!prisma) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
 
     try {
         const { id } = await params;
@@ -58,10 +60,10 @@ export async function DELETE(
     if (!isAdminRequest(req)) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    if (!prisma) return NextResponse.json({ error: "Database not configured" }, { status: 503 });
 
     try {
         const { id } = await params;
-        // Soft delete — preserves order history
         await prisma.product.update({
             where: { id: parseInt(id) },
             data: { active: false },

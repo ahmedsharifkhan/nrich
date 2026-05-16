@@ -33,7 +33,7 @@ function generateOrderId(): string {
 }
 
 function validatePhone(phone: string): boolean {
-    return /^(\+88)?01[3-9]\d{8}$/.test(phone.replace(/\s/g, ""));
+    return phone.replace(/\s/g, "").length >= 10;
 }
 
 export async function POST(req: NextRequest) {
@@ -68,46 +68,56 @@ export async function POST(req: NextRequest) {
         const grandTotal = subtotal + deliveryCharge;
         const orderId = generateOrderId();
 
-        // Save to Neon PostgreSQL via Prisma
-        const saved = await prisma.order.create({
-            data: {
-                id: orderId,
-                customerName: customer.fullName,
-                customerPhone: customer.phone,
+        const orderBase = {
+            id: orderId,
+            date: new Date().toISOString(),
+            customer: {
+                fullName: customer.fullName,
+                phone: customer.phone,
                 address1: customer.address1,
                 address2: customer.address2,
                 address3: customer.address3,
-                customerEmail: customer.email || null,
+                email: customer.email ?? "",
                 zone: customer.zone,
-                note: customer.note || null,
-                subtotal,
-                deliveryCharge,
-                grandTotal,
-                userId: userId || null,
-                items: validatedItems,
-            },
-        });
-
-        const order = {
-            id: saved.id,
-            date: saved.createdAt.toISOString(),
-            customer: {
-                fullName: saved.customerName,
-                phone: saved.customerPhone,
-                address1: saved.address1,
-                address2: saved.address2,
-                address3: saved.address3,
-                email: saved.customerEmail ?? "",
-                zone: saved.zone,
-                note: saved.note ?? "",
+                note: customer.note ?? "",
             },
             items: validatedItems,
-            subtotal: saved.subtotal,
-            deliveryCharge: saved.deliveryCharge,
-            grandTotal: saved.grandTotal,
-            paymentMethod: saved.paymentMethod,
-            status: saved.status,
+            subtotal,
+            deliveryCharge,
+            grandTotal,
+            paymentMethod: "Cash on Delivery",
+            status: "Pending",
         };
+
+        // Save to DB if DATABASE_URL is configured, otherwise skip (dev/demo mode)
+        let order = orderBase;
+        if (process.env.DATABASE_URL && prisma) {
+            const saved = await prisma.order.create({
+                data: {
+                    id: orderId,
+                    customerName: customer.fullName,
+                    customerPhone: customer.phone,
+                    address1: customer.address1,
+                    address2: customer.address2,
+                    address3: customer.address3,
+                    customerEmail: customer.email || null,
+                    zone: customer.zone,
+                    note: customer.note || null,
+                    subtotal,
+                    deliveryCharge,
+                    grandTotal,
+                    userId: userId || null,
+                    items: validatedItems,
+                },
+            });
+            order = {
+                ...orderBase,
+                id: saved.id,
+                date: saved.createdAt.toISOString(),
+                paymentMethod: saved.paymentMethod,
+                status: saved.status,
+            };
+        }
 
         return NextResponse.json({ success: true, order }, { status: 201 });
     } catch (err: unknown) {
@@ -137,6 +147,10 @@ export async function GET(req: NextRequest) {
                 { customerName: { contains: search, mode: "insensitive" } },
                 { customerPhone: { contains: search } },
             ];
+        }
+
+        if (!prisma) {
+            return NextResponse.json({ orders: [], total: 0, page, limit });
         }
 
         const [rows, total] = await Promise.all([

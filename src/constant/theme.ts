@@ -614,6 +614,7 @@ const IMAGES : any = {
     ProductSmall4 : ProductSmall4,
     FooterImg : FooterImg,
     BackBg1 : BackBg1,
+    LoginBg : AboutPic1,
     BackBg7 : BackBg7,
     testimoniaPic1 : testimoniaPic1,
     testimoniaPic2 : testimoniaPic2,

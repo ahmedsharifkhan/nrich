@@ -5,14 +5,18 @@ declare global {
     var __prisma: PrismaClient | undefined;
 }
 
-const prisma =
-    globalThis.__prisma ??
-    new PrismaClient({
-        log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-    });
+let prisma: PrismaClient | null = null;
 
-if (process.env.NODE_ENV !== "production") {
-    globalThis.__prisma = prisma;
+if (process.env.DATABASE_URL) {
+    prisma =
+        globalThis.__prisma ??
+        new PrismaClient({
+            log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+        });
+
+    if (process.env.NODE_ENV !== "production") {
+        globalThis.__prisma = prisma;
+    }
 }
 
 export { prisma };
